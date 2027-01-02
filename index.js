@@ -36,7 +36,10 @@ async function registerCommands() {
   const rest = new REST({ version: '10' }).setToken(TOKEN);
   try {
     console.log('Registering commands...');
-    await rest.put(Routes.applicationCommands(CLIENT_ID), { body: commands });
+    // POST adds or updates one command. PUT would erase every other command on this bot (like /pay).
+    for (const command of commands) {
+      await rest.post(Routes.applicationCommands(CLIENT_ID), { body: command });
+    }
     console.log('✅ Commands registered.');
   } catch (err) {
     console.error('Failed to register commands:', err);
